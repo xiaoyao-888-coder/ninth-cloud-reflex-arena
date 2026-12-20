@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninth Cloud Reflex Arena — Cloud9 Booth Mini Game</title>
+<meta name="description" content="A 60-second reflex arena built for a Cloud9 event booth. Hit sky orbs, dodge decoys, chase the golden orb.">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="logo">☁️</div><div><h1>Ninth Cloud <span>Reflex Arena</span></h1><p>60 seconds. Sky orbs +100 · Golden +250 · Decoys −150. How fast are you?</p></div>
+<div class="hud"><div><label>Score</label><strong id="score">0</strong></div><div><label>Combo</label><strong id="combo">×0</strong></div><div><label>Time</label><strong id="time">60.0</strong></div></div></header>
+<main>
+<section class="stage-wrap"><canvas id="stage" width="960" height="540" aria-label="Game stage"></canvas>
+<div id="overlay"><h2 id="ov-title">Ready for the booth challenge?</h2><p id="ov-text">Click or tap the glowing orbs before they fade. Avoid the magenta decoys. Keyboard: press Space to start.</p>
+<button id="start">▶ Start 60s run</button>
+<label class="name">Booth name <input id="player" maxlength="16" placeholder="Your tag"></label></div></section>
+<aside>
+<div class="card"><h3>🏆 Booth leaderboard</h3><ol id="board"></ol><p class="muted">Stored locally on this device — perfect for an event booth queue.</p></div>
+<div class="card"><h3>How it works</h3><ul><li>Difficulty ramps every second: faster spawns, smaller orbs.</li><li>Fast reactions (&lt;350ms) earn +50.</li><li>Combo adds up to +100 per hit; misses break it.</li><li>Attract mode restarts automatically for the next fan.</li></ul></div>
+<div class="card"><h3>Last run</h3><p id="last">No run yet.</p><button id="share" disabled>Copy result card</button></div>
+</aside></main>
+<footer>Original mini game for Cloud9 × JetBrains Sky's The Limit · Category 3 Event Mini Game · No Riot assets used.</footer>
+<script src="game-logic.js"></script><script src="app.js"></script></body></html>
