@@ -1,20 +1,57 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ninth Cloud Reflex Arena — Cloud9 Booth Mini Game</title>
-<meta name="description" content="A 60-second reflex arena built for a Cloud9 event booth. Hit sky orbs, dodge decoys, chase the golden orb.">
+<meta name="description" content="A 60-second reflex arena built for a Cloud9 event booth. Hit sky orbs, dodge decoys, ignite FEVER, ride the cloud rush.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div class="logo">☁️</div><div><h1>Ninth Cloud <span>Reflex Arena</span></h1><p>60 seconds. Sky orbs +100 · Golden +250 · Decoys −150. How fast are you?</p></div>
-<div class="hud"><div><label>Score</label><strong id="score">0</strong></div><div><label>Combo</label><strong id="combo">×0</strong></div><div><label>Time</label><strong id="time">60.0</strong></div></div></header>
+<header>
+  <div class="logo" aria-hidden="true">☁️</div>
+  <div class="title"><h1>Ninth Cloud <span>Reflex Arena</span></h1>
+  <p>60 seconds. Sky orbs +100 · Golden +250 · Decoys −150 · Combo ×10 ignites <b>FEVER ×2</b>. How fast are you?</p></div>
+  <div class="hud" aria-hidden="true">
+    <div><label>Score</label><strong id="score">0</strong></div>
+    <div id="combo-cell"><label>Combo</label><strong id="combo">×0</strong>
+      <div class="meter" title="Progress to next FEVER tier"><i id="combo-meter"></i></div></div>
+    <div id="time-cell"><label>Time</label><strong id="time">60.0</strong></div>
+  </div>
+  <div class="tools">
+    <button id="mute" class="icon-btn" aria-pressed="false" title="Toggle sound (M)">🔊</button>
+    <button id="pause" class="icon-btn" disabled title="Pause (P)">⏸️</button>
+  </div>
+</header>
 <main>
-<section class="stage-wrap"><canvas id="stage" width="960" height="540" aria-label="Game stage"></canvas>
-<div id="overlay"><h2 id="ov-title">Ready for the booth challenge?</h2><p id="ov-text">Click or tap the glowing orbs before they fade. Avoid the magenta decoys. Keyboard: press Space to start.</p>
-<button id="start">▶ Start 60s run</button>
-<label class="name">Booth name <input id="player" maxlength="16" placeholder="Your tag"></label></div></section>
+<section class="stage-wrap" id="stage-wrap">
+  <canvas id="stage" width="960" height="540" tabindex="0" role="application"
+    aria-label="Game stage. Press Space to start. During play, press number keys 1 to 9 to hit the orb with that badge, or click and tap orbs. Avoid magenta decoys marked with an X."></canvas>
+  <div id="banner" class="hidden" aria-hidden="true"></div>
+  <div id="paused-chip" class="hidden">⏸️ Paused — press P or tap ▶ to resume</div>
+  <div id="overlay">
+    <h2 id="ov-title">Ready for the booth challenge?</h2>
+    <p id="ov-text">Click or tap the glowing orbs before they fade — or press their number badge (1–9).
+      Avoid the spiky magenta decoys ✕. Chain ×10 combo for <b>FEVER ×2</b>, ×20 for <b>×3</b>,
+      and ride the <b>cloud rush</b> when the sky rains orbs.</p>
+    <div id="ov-stats" class="stats hidden"></div>
+    <button id="start">▶ Start 60s run</button>
+    <label class="name">Booth name <input id="player" maxlength="16" placeholder="Your tag" autocomplete="off"></label>
+    <p class="keys muted">Keyboard: <kbd>Space</kbd> start · <kbd>1</kbd>–<kbd>9</kbd> hit orb · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+  </div>
+</section>
 <aside>
-<div class="card"><h3>🏆 Booth leaderboard</h3><ol id="board"></ol><p class="muted">Stored locally on this device — perfect for an event booth queue.</p></div>
-<div class="card"><h3>How it works</h3><ul><li>Difficulty ramps every second: faster spawns, smaller orbs.</li><li>Fast reactions (&lt;350ms) earn +50.</li><li>Combo adds up to +100 per hit; misses break it.</li><li>Attract mode restarts automatically for the next fan.</li></ul></div>
-<div class="card"><h3>Last run</h3><p id="last">No run yet.</p><button id="share" disabled>Copy result card</button></div>
-</aside></main>
-<footer>Original mini game for Cloud9 × JetBrains Sky's The Limit · Category 3 Event Mini Game · No Riot assets used.</footer>
-<script src="game-logic.js"></script><script src="app.js"></script></body></html>
+  <div class="card"><h3>🏆 Booth leaderboard</h3><ol id="board"></ol>
+    <p class="muted">Stored locally on this device — perfect for an event booth queue.</p></div>
+  <div class="card"><h3>How it works</h3><ul>
+    <li>Difficulty ramps every second: faster spawns, smaller orbs, more decoys.</li>
+    <li>Fast reactions (&lt;350ms) earn +50; combo adds up to +100 per hit.</li>
+    <li><b>FEVER:</b> combo ×10 doubles every point, ×20 triples it. A miss or decoy snuffs it out — but letting a decoy fade is safe.</li>
+    <li><b>Cloud rush</b> at 0:20 and 0:42: five seconds of orb rain. Fill your boots.</li>
+    <li>Final 10 seconds: the sky turns tense. Hold your nerve.</li>
+  </ul></div>
+  <div class="card"><h3>Last run</h3><p id="last">No run yet.</p>
+    <button id="share" disabled>Copy result card</button></div>
+</aside>
+</main>
+<footer>Original mini game for Cloud9 × JetBrains Sky's The Limit · Category 3 Event Mini Game · No Riot assets used · Works offline, no accounts.</footer>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="game-logic.js"></script><script src="app.js"></script>
+</body></html>
