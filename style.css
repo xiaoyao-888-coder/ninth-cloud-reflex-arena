@@ -86,3 +86,21 @@ footer{padding:0 24px 22px;color:#a5b4fc;text-align:center;font-size:14px}
 @media(prefers-reduced-motion:reduce){
   #banner{animation:none}.meter i{transition:none}
 }
+#modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+.mode-pill{background:#ffffff16;border:1px solid #ffffff38;color:#eef2ff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.mode-pill:hover{background:#ffffff2a}
+.mode-pill.active{background:linear-gradient(90deg,#0284c7,#7c3aed,#db2777);border-color:#fff8;box-shadow:0 6px 20px #7c3aed77}
+#mode-blurb{font-size:13px}
+.start-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost-btn{background:#ffffff16;border:1px solid #ffffff38;color:#fff;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer}
+.ghost-btn:hover:not(:disabled){background:#ffffff2a}
+.tut-step{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #ffffff18}
+.tut-step:last-child{border:0}.tut-step>span{font-size:26px;line-height:1.2}
+.tut-step p{margin:2px 0 0;color:#c7d2fe;font-size:13.5px;line-height:1.45}
+.achievements{list-style:none;padding:0!important}
+.achievements li{display:flex;gap:10px;align-items:center;padding:6px 0;opacity:.55}
+.achievements li.got{opacity:1}
+.achievements li>span{font-size:20px;width:28px;text-align:center}
+.achievements small{display:block;color:#a5b4fc}
+.achievements em{margin-left:auto;font-style:normal;color:#fde68a;font-weight:900}
+@media(max-width:560px){.start-row{width:100%}.start-row button{flex:1}.mode-pill{padding:7px 11px;font-size:13px}}
