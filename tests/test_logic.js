@@ -96,4 +96,46 @@ eq(s.feverHits, 12);
 const empty = L.summarizeRun({ score: 0, hits: 0, shots: 0, bestCombo: 0, reactions: [] });
 eq(empty.accuracyPct, 0); eq(empty.avgReactionMs, 0); eq(empty.fastestReactionMs, 0);
 
+
+// modes
+eq(Object.keys(L.MODES).length,6);
+eq(L.modeById('nope').id,'classic');
+ok(L.difficultyAt(0,'chill').radius>L.difficultyAt(0,'classic').radius);
+ok(L.difficultyAt(0,'pro').spawnIntervalMs<L.difficultyAt(0,'classic').spawnIntervalMs);
+ok(L.difficultyAt(0,'pro').decoyChance>L.difficultyAt(0,'classic').decoyChance);
+eq(L.modeById('sprint').durationMs,30000);
+eq(L.modeById('practice').leaderboard,false);
+// rush windows scale / practice has none
+eq(L.rushWindowsFor('practice').length,0);
+eq(L.rushAt(10000,'sprint').active,true);   // 20s window scaled to 10s
+eq(L.rushAt(10000,'classic').active,false);
+// rank scaling
+ok(L.rankFor(16000,'chill').startsWith('S'));
+ok(!L.rankFor(16000,'pro').startsWith('S'));
+// seeded daily rng deterministic + distinct per day
+const r1=L.seededRng(L.dailySeed(new Date(2026,11,21))),r2=L.seededRng('ncra-daily-2026-12-21');
+for(let i=0;i<50;i++)eq(r1(),r2());
+ok(L.seededRng(L.dailySeed(new Date(2026,11,22)))()!==L.seededRng(L.dailySeed(new Date(2026,11,21)))());
+eq(L.dailySeed(new Date(2027,0,5)),'ncra-daily-2027-01-05');
+// achievements
+const hero=L.summarizeRun({score:24000,hits:60,shots:64,bestCombo:24,reactions:[210,300],feverHits:20,goldenHits:6,decoyHits:0,mode:'daily'});
+const got=L.achievementsFor(hero,[]).map(a=>a.id);
+for(const id of ['first-fever','super-fever','sharpshooter','lightning','golden-touch','clean-hands','booth-legend','daily-clear'])ok(got.includes(id),id);
+eq(L.achievementsFor(hero,got).length,0); // already-owned filtered
+eq(L.achievementsFor(L.summarizeRun({score:100,hits:1,shots:5,bestCombo:1,reactions:[900]}),[]).length,0);
+// anti-cheat sanity
+ok(L.validateRun({mode:'classic',score:20000,hits:70,shots:80,bestCombo:25,reactions:[250,300]}).ok);
+ok(!L.validateRun({mode:'classic',score:999999,hits:10,shots:10,bestCombo:10,reactions:[]}).ok);
+ok(!L.validateRun({mode:'classic',score:1000,hits:300,shots:300,bestCombo:300,reactions:[]}).ok);
+ok(!L.validateRun({mode:'classic',score:1000,hits:5,shots:4,bestCombo:5,reactions:[]}).ok);
+ok(!L.validateRun({mode:'classic',score:1000,hits:10,shots:10,bestCombo:10,reactions:[40,50,60]}).ok);
+// leaderboard merge: sorts, caps, sanitizes
+const merged=L.mergeLeaderboard([{name:'A',score:100,rank:'D'},{name:'<b>X</b>',score:5000,rank:'C'}],
+  {name:'New',score:9000,rank:'B',mode:'pro'},2);
+eq(merged.length,2);eq(merged[0].name,'New');eq(merged[1].score,5000);
+eq(L.mergeLeaderboard([{name:'Bad',score:NaN}],null).length,0);
+// share text + tutorial
+ok(L.shareText('Fan',hero).includes('Daily Challenge'));
+eq(L.TUTORIAL.length,3);
+
 console.log(`all tests passed (${checks} checks)`);

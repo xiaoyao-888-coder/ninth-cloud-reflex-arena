@@ -18,6 +18,8 @@
   <div class="tools">
     <button id="mute" class="icon-btn" aria-pressed="false" title="Toggle sound (M)">🔊</button>
     <button id="pause" class="icon-btn" disabled title="Pause (P)">⏸️</button>
+    <button id="restart" class="icon-btn" title="Restart run (R)">↻</button>
+    <button id="motion" class="icon-btn" aria-pressed="false" title="Toggle reduced motion">✨</button>
   </div>
 </header>
 <main>
@@ -32,14 +34,20 @@
       Avoid the spiky magenta decoys ✕. Chain ×10 combo for <b>FEVER ×2</b>, ×20 for <b>×3</b>,
       and ride the <b>cloud rush</b> when the sky rains orbs.</p>
     <div id="ov-stats" class="stats hidden"></div>
-    <button id="start">▶ Start 60s run</button>
+    <div id="modes" role="group" aria-label="Game mode"></div>
+    <p id="mode-blurb" class="muted"></p>
+    <div class="start-row"><button id="start">▶ Start Classic 60s</button>
+    <button id="practice" class="ghost-btn">🎓 15s practice</button></div>
     <label class="name">Booth name <input id="player" maxlength="16" placeholder="Your tag" autocomplete="off"></label>
-    <p class="keys muted">Keyboard: <kbd>Space</kbd> start · <kbd>1</kbd>–<kbd>9</kbd> hit orb · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+    <p class="keys muted">Keyboard: <kbd>Space</kbd> start · <kbd>1</kbd>–<kbd>9</kbd> hit orb · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
   </div>
 </section>
 <aside>
-  <div class="card"><h3>🏆 Booth leaderboard</h3><ol id="board"></ol>
+  <div class="card"><h3 id="board-title">🏆 Booth leaderboard</h3><ol id="board"></ol>
     <p class="muted">Stored locally on this device — perfect for an event booth queue.</p></div>
+  <div class="card"><h3>🎓 How to play (10 seconds)</h3><div id="tutorial"></div></div>
+  <div class="card"><h3>🏅 Achievements</h3><ul id="achievements" class="achievements"></ul>
+    <p class="muted">Unlocked on this device, across all modes.</p></div>
   <div class="card"><h3>How it works</h3><ul>
     <li>Difficulty ramps every second: faster spawns, smaller orbs, more decoys.</li>
     <li>Fast reactions (&lt;350ms) earn +50; combo adds up to +100 per hit.</li>
@@ -48,7 +56,8 @@
     <li>Final 10 seconds: the sky turns tense. Hold your nerve.</li>
   </ul></div>
   <div class="card"><h3>Last run</h3><p id="last">No run yet.</p>
-    <button id="share" disabled>Copy result card</button></div>
+    <button id="share" disabled>Copy result card</button>
+    <button id="share-png" class="ghost-btn" disabled>⬇ Result PNG</button></div>
 </aside>
 </main>
 <footer>Original mini game for Cloud9 × JetBrains Sky's The Limit · Category 3 Event Mini Game · No Riot assets used · Works offline, no accounts.</footer>

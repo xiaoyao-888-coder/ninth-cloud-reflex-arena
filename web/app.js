@@ -6,7 +6,8 @@ const L = window.GameLogic;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
 const W = cv.width, H = cv.height;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{const rm=localStorage.getItem('ncra-motion');if(rm)reducedMotion=rm==='reduced';}catch(e){}
 const COLORS = {
   sky:    { hi: '#bae6fd', mid: '#38bdf8', lo: '#0369a1', glow: '#38bdf8', glyph: '☁' },
   golden: { hi: '#fef3c7', mid: '#fbbf24', lo: '#b45309', glow: '#f59e0b', glyph: '★' },
@@ -20,6 +21,11 @@ let score = 0, combo = 0, hits = 0, shots = 0, bestCombo = 0, feverHits = 0;
 let reactions = [], startAt = 0, lastSpawn = 0, cdStart = 0, pausedAt = 0;
 let shake = 0, flash = null, wasRush = false, lastTickSec = -1, lastMilestone = 0;
 let lastSummary = null, lastName = '';
+let modeId='classic'; try{modeId=localStorage.getItem('ncra-mode')||'classic';}catch(e){}
+if(!L.MODES[modeId])modeId='classic';
+let runRng=Math.random, goldenHits=0, decoyHits=0, strikeTimes=[];
+const mode=()=>L.modeById(modeId);
+const durationMs=()=>mode().durationMs;
 
 // ---------- sound (WebAudio oscillators only, no audio files) ----------
 let audio = null, master = null;
@@ -235,6 +241,7 @@ function drawOrb(x, y, r, kind, alpha, now, slot, lifeFrac) {
 
 function burst(x, y, color, n, power) {
   if (reducedMotion) n = Math.ceil(n / 4);
+  if (particles.length > 260) n = Math.min(n, 6); // perf guard on booth hardware
   for (let i = 0; i < n; i++) {
     const ang = Math.random() * Math.PI * 2;
     const sp = (0.25 + Math.random()) * (power || 240);
@@ -251,9 +258,9 @@ function floater(x, y, text, color, size) {
 
 function render(now) {
   const elapsed = state === 'running' || state === 'paused' ? now - startAt : 0;
-  const remain = L.DURATION_MS - elapsed;
+  const remain = durationMs() - elapsed;
   const fever = L.feverTier(combo);
-  const rush = state === 'running' && L.rushAt(elapsed).active;
+  const rush = state === 'running' && L.rushAt(elapsed, modeId).active;
   const tension = state === 'running' && L.tensionAt(remain);
   ctx.save();
   if (shake > 0.4 && !reducedMotion) {
@@ -349,17 +356,17 @@ function hud(remain) {
 
 // ---------- game flow ----------
 function spawn(now, elapsed) {
-  const d = L.effectiveDifficulty(elapsed);
-  const roll = Math.random();
+  const d = L.effectiveDifficulty(elapsed, modeId);
+  const roll = runRng();
   const kind = roll < d.goldenChance ? 'golden'
     : roll < d.goldenChance + d.decoyChance ? 'decoy' : 'sky';
   // a couple of tries to avoid stacking exactly on another orb
-  let p = L.spawnPosition(Math.random, W, H, d.radius);
+  let p = L.spawnPosition(runRng, W, H, d.radius);
   for (let i = 0; i < 3 && targets.some(t => Math.hypot(t.x - p.x, t.y - p.y) < d.radius * 1.7); i++) {
-    p = L.spawnPosition(Math.random, W, H, d.radius);
+    p = L.spawnPosition(runRng, W, H, d.radius);
   }
   const slot = L.slotFor(targets.map(t => t.slot).filter(s => s != null));
-  targets.push({ ...p, r: d.radius, kind, born: now, life: d.targetLifeMs, slot, ph: Math.random() * 7 });
+  targets.push({ ...p, r: d.radius, kind, born: now, life: d.targetLifeMs, slot, ph: runRng() * 7 });
   burst(p.x, p.y, COLORS[kind].hi, 5, 90); // spawn sparkle
 }
 
@@ -373,6 +380,7 @@ function breakCombo(reason) {
 
 function strike(target, x, y) {
   const now = performance.now();
+  strikeTimes.push(now); if(strikeTimes.length>400)strikeTimes.shift();
   shots++;
   if (!target) {
     if (combo > 0) floater(x, y, 'MISS', '#cbd5e1', 19);
@@ -385,6 +393,7 @@ function strike(target, x, y) {
   const pts = L.scoreHit(target.kind, combo, reaction);
   score = Math.max(0, score + pts);
   if (target.kind === 'decoy') {
+    decoyHits++;
     floater(target.x, target.y, '−150', '#f9a8d4', 28);
     burst(target.x, target.y, '#ec4899', 22, 300);
     rings.push({ x: target.x, y: target.y, r0: target.r, color: '#ec4899', born: now });
@@ -398,6 +407,7 @@ function strike(target, x, y) {
   const mult = L.multiplierFor(combo);
   if (mult > 1) feverHits++;
   hits++;
+  if(target.kind==='golden')goldenHits++;
   reactions.push(reaction);
   combo = L.nextCombo(combo, 'hit');
   bestCombo = Math.max(bestCombo, combo);
@@ -429,7 +439,9 @@ function strike(target, x, y) {
 function startCountdown() {
   ensureAudio();
   targets = []; particles = []; floaters = []; rings = [];
-  score = combo = hits = shots = bestCombo = feverHits = 0;
+  score = combo = hits = shots = bestCombo = feverHits = goldenHits = decoyHits = 0;
+  strikeTimes=[];
+  runRng = mode().seeded ? L.seededRng(L.dailySeed()) : Math.random;
   reactions = []; shake = 0; flash = null; wasRush = false;
   lastTickSec = -1; lastMilestone = 0; lastSummary = null;
   $('overlay').classList.add('hidden');
@@ -437,8 +449,8 @@ function startCountdown() {
   state = 'countdown';
   cdStart = performance.now();
   lastCountShown = 4;
-  hud(L.DURATION_MS);
-  announce('Get ready. Three, two, one.');
+  hud(durationMs());
+  announce(mode().label+'. Get ready. Three, two, one.');
   cv.focus({ preventScroll: true });
 }
 let lastCountShown = 4;
@@ -476,11 +488,23 @@ function resumeGame() {
   announce('Resumed.');
 }
 
-function board() {
-  try { return JSON.parse(localStorage.getItem('ncra-board') || '[]'); } catch (e) { return []; }
+function board(m) {
+  try { const all=JSON.parse(localStorage.getItem('ncra-boards')||'{}');
+    if(all && !Array.isArray(all)) return L.mergeLeaderboard(all[m||modeId]||[],null);
+    const legacy=JSON.parse(localStorage.getItem('ncra-board')||'[]');
+    return (m||modeId)==='classic'?L.mergeLeaderboard(legacy,null):[];
+  } catch (e) { return []; }
 }
+function saveBoard(m,entries){try{const all=JSON.parse(localStorage.getItem('ncra-boards')||'{}');
+  const obj=(all&&!Array.isArray(all))?all:{};obj[m]=entries;
+  localStorage.setItem('ncra-boards',JSON.stringify(obj));}catch(e){}}
+function unlockedAchievements(){try{return JSON.parse(localStorage.getItem('ncra-achievements')||'[]');}catch(e){return[];}}
+function renderAchievements(){const have=new Set(unlockedAchievements());
+  $('achievements').innerHTML=L.ACHIEVEMENTS.map(a=>
+   `<li class="${have.has(a.id)?'got':''}"><span>${a.icon}</span><div><b>${a.name}</b><small>${a.hint}</small></div><em>${have.has(a.id)?'✓':'·'}</em></li>`).join('');}
 function renderBoard() {
   const b = board();
+  $('board-title').textContent='🏆 '+mode().label+' leaderboard';
   $('board').innerHTML = b.length
     ? b.map(e => `<li><b>${escapeHtml(e.name)}</b> — ${Number(e.score).toLocaleString('en-US')} <span class="muted">${escapeHtml(e.rank)}</span></li>`).join('')
     : '<li class="muted">No scores yet — be the first.</li>';
@@ -491,18 +515,26 @@ function finish() {
   $('pause').disabled = true;
   const name = ($('player').value.trim() || 'Anonymous').slice(0, 16);
   lastName = name;
-  const s = L.summarizeRun({ score, hits, shots, bestCombo, reactions, feverHits });
+  const s = L.summarizeRun({ score, hits, shots, bestCombo, reactions, feverHits, goldenHits, decoyHits, mode: modeId });
+  const verdict = L.validateRun({score,hits,shots,bestCombo,reactions,mode:modeId});
+  const fresh = verdict.ok ? L.achievementsFor(s, unlockedAchievements()) : [];
+  if(fresh.length){try{localStorage.setItem('ncra-achievements',
+    JSON.stringify([...unlockedAchievements(),...fresh.map(a=>a.id)]));}catch(e){}
+    setTimeout(()=>banner(fresh[0].icon+' '+fresh[0].name+' unlocked!','rush',2200),350);}
+  renderAchievements();
   lastSummary = s;
   const b = board();
-  const isRecord = score > 0 && (b.length === 0 || score > b[0].score);
-  b.push({ name, score, rank: s.rank });
-  b.sort((x, y) => y.score - x.score);
-  try { localStorage.setItem('ncra-board', JSON.stringify(b.slice(0, 10))); } catch (e) { /* ignore */ }
+  const isRecord = verdict.ok && mode().leaderboard && score > 0 && (b.length === 0 || score > b[0].score);
+  if(verdict.ok && mode().leaderboard)
+    saveBoard(modeId, L.mergeLeaderboard(b,{name,score,rank:s.rank,mode:modeId,date:new Date().toISOString().slice(0,10)}));
   renderBoard();
   hud(0);
   $('ov-title').textContent = `${s.rank} · ${score.toLocaleString('en-US')} pts`;
-  $('ov-text').innerHTML = (isRecord ? '👑 <b>New booth record!</b> ' : '')
-    + `${escapeHtml(name)}, the sky has spoken. Next fan, step up!`;
+  $('ov-text').innerHTML = (!verdict.ok ? '⚠️ <b>Score flagged by sanity check — not saved to leaderboard.</b> '
+      : isRecord ? '👑 <b>New booth record!</b> ' : '')
+    + `${escapeHtml(name)}, the sky has spoken.`
+    + (fresh.length?` Unlocked: ${fresh.map(a=>a.icon+' '+a.name).join(', ')}.`:'')
+    + (mode().leaderboard?' Next fan, step up!':' Practice complete — try Classic when ready!');
   $('ov-stats').innerHTML = [
     ['Accuracy', s.accuracyPct + '%'],
     ['Best combo', '×' + s.bestCombo],
@@ -510,6 +542,8 @@ function finish() {
     ['Fastest hit', s.fastestReactionMs ? s.fastestReactionMs + 'ms' : '—'],
     ['Orbs hit', s.hits + ' / ' + s.shots],
     ['Fever hits', String(s.feverHits)],
+    ['Golden ★', String(s.goldenHits)],
+    ['Mode', mode().label],
     ['Rank', s.rank.split(' — ')[0]],
     ['Score', score.toLocaleString('en-US')],
   ].map(([k, v]) => `<div><label>${k}</label><strong>${v}</strong></div>`).join('');
@@ -519,6 +553,7 @@ function finish() {
   $('last').textContent = `${name} scored ${score.toLocaleString('en-US')} (${s.rank}), `
     + `${s.accuracyPct}% accuracy, best combo ×${s.bestCombo}, fastest ${s.fastestReactionMs}ms.`;
   $('share').disabled = false;
+  $('share-png').disabled = false;
   sfx.finish();
   announce(`Time! ${name} scored ${score} points, rank ${s.rank}. Accuracy ${s.accuracyPct} percent, best combo ${s.bestCombo}.`
     + (isRecord ? ' New booth record!' : ''));
@@ -549,14 +584,14 @@ function loop(now) {
     if (now - cdStart >= 1500) beginRun(now);
   }
   if (state === 'running') {
-    const elapsed = now - startAt, remain = L.DURATION_MS - elapsed;
+    const elapsed = now - startAt, remain = durationMs() - elapsed;
     if (remain <= 0) { render(now); finish(); return; }
-    const d = L.effectiveDifficulty(elapsed);
+    const d = L.effectiveDifficulty(elapsed, modeId);
     if (now - lastSpawn >= d.spawnIntervalMs && targets.length < d.maxTargets) {
       spawn(now, elapsed);
       lastSpawn = now;
     }
-    const rush = L.rushAt(elapsed).active;
+    const rush = L.rushAt(elapsed, modeId).active;
     if (rush && !wasRush) {
       banner('☁️ CLOUD RUSH! ☁️', 'rush', 1500);
       sfx.rush();
@@ -611,7 +646,7 @@ cv.addEventListener('pointerdown', e => {
   const hit = [...targets].reverse()
     .find(t => Math.hypot(t.x - x, t.y - y) <= t.r + 8);
   strike(hit || null, x, y);
-  hud(L.DURATION_MS - (performance.now() - startAt));
+  hud(durationMs() - (performance.now() - startAt));
 });
 $('start').addEventListener('click', startCountdown);
 $('mute').addEventListener('click', () => { ensureAudio(); setMuted(!muted); });
@@ -622,9 +657,7 @@ $('pause').addEventListener('click', () => {
 $('share').addEventListener('click', async () => {
   if (!lastSummary) return;
   const s = lastSummary;
-  const text = `☁️ Ninth Cloud Reflex Arena — ${lastName}: ${s.score.toLocaleString('en-US')} pts, `
-    + `${s.rank}, ${s.accuracyPct}% accuracy, best combo ×${s.bestCombo}, fastest hit ${s.fastestReactionMs}ms. `
-    + `Can you beat it at the Cloud9 booth?`;
+  const text = L.shareText(lastName, s);
   try {
     await navigator.clipboard.writeText(text);
     $('share').textContent = '✓ Copied!';
@@ -639,6 +672,7 @@ addEventListener('keydown', e => {
     if (e.code === 'Enter' && state === 'idle') { e.preventDefault(); startCountdown(); }
     return;
   }
+  if (e.code === 'KeyR' && (state==='running'||state==='paused'||state==='countdown')) { startCountdown(); return; }
   if (e.code === 'KeyM') { ensureAudio(); setMuted(!muted); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (state === 'paused') resumeGame();
@@ -651,7 +685,7 @@ addEventListener('keydown', e => {
     const target = L.targetBySlot(targets, slot);
     if (target) { // empty slot = no-op, never a miss
       strike(target, target.x, target.y);
-      hud(L.DURATION_MS - (performance.now() - startAt));
+      hud(durationMs() - (performance.now() - startAt));
     }
     return;
   }
@@ -667,8 +701,58 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && (state === 'running' || state === 'countdown')) pauseGame();
 });
 
+// ---------- mode / tutorial / share-card UI ----------
+function renderModes(){
+  $('modes').innerHTML=Object.values(L.MODES).map(m=>
+   `<button type="button" class="mode-pill${m.id===modeId?' active':''}" data-mode="${m.id}" aria-pressed="${m.id===modeId}" title="${m.blurb}">${m.id==='daily'?'📅 ':''}${m.label}</button>`).join('');
+  $('mode-blurb').textContent=mode().blurb+(mode().seeded?' Seed: '+L.dailySeed():'');
+  $('start').textContent='▶ Start '+mode().label;
+  document.querySelectorAll('.mode-pill').forEach(btn=>btn.addEventListener('click',()=>{
+    if(state==='running'||state==='countdown')return;
+    modeId=btn.dataset.mode;
+    try{localStorage.setItem('ncra-mode',modeId);}catch(e){}
+    renderModes(); renderBoard(); hud(durationMs());
+    announce(mode().label+' selected. '+mode().blurb);
+  }));
+}
+$('tutorial').innerHTML=L.TUTORIAL.map((t,i)=>
+ `<div class="tut-step"><span>${t.icon}</span><div><b>${i+1}. ${t.title}</b><p>${t.text}</p></div></div>`).join('');
+$('practice').addEventListener('click',()=>{modeId='practice';renderModes();renderBoard();startCountdown();});
+$('restart').addEventListener('click',()=>{if(state==='paused'||state==='running'||state==='countdown')startCountdown();});
+$('motion').addEventListener('click',()=>{
+  reducedMotion=!reducedMotion;
+  try{localStorage.setItem('ncra-motion',reducedMotion?'reduced':'full');}catch(e){}
+  $('motion').setAttribute('aria-pressed',String(reducedMotion));
+  $('motion').textContent=reducedMotion?'🌙':'✨';
+  announce(reducedMotion?'Reduced motion on.':'Full motion on.');
+});
+$('motion').setAttribute('aria-pressed',String(reducedMotion));
+$('motion').textContent=reducedMotion?'🌙':'✨';
+$('share-png').addEventListener('click',()=>{
+  if(!lastSummary)return;
+  const s=lastSummary,c=document.createElement('canvas');c.width=1200;c.height=630;
+  const g=c.getContext('2d');const grad=g.createLinearGradient(0,0,1200,630);
+  grad.addColorStop(0,'#241b52');grad.addColorStop(.52,'#0c4a6e');grad.addColorStop(1,'#581c63');
+  g.fillStyle=grad;g.fillRect(0,0,1200,630);
+  g.fillStyle='#fff';g.textAlign='center';
+  g.font='900 64px system-ui';g.fillText('☁️ Ninth Cloud Reflex Arena',600,130);
+  g.font='900 120px system-ui';g.fillStyle='#fde68a';
+  g.fillText(s.score.toLocaleString('en-US')+' pts',600,300);
+  g.font='700 44px system-ui';g.fillStyle='#e0f2fe';
+  g.fillText(lastName+' · '+s.rank+' · '+mode().label,600,390);
+  g.font='36px system-ui';
+  g.fillText(s.accuracyPct+'% accuracy · best combo ×'+s.bestCombo+' · fastest '+s.fastestReactionMs+'ms',600,470);
+  g.font='32px system-ui';g.fillStyle='#c7d2fe';
+  g.fillText('Can you beat it at the Cloud9 booth?',600,550);
+  const a=document.createElement('a');
+  a.download='ninth-cloud-result.png';a.href=c.toDataURL('image/png');a.click();
+  announce('Result card image downloaded.');
+});
+
 // ---------- boot ----------
 setMuted(muted);
+renderModes();
 renderBoard();
-hud(L.DURATION_MS);
+renderAchievements();
+hud(durationMs());
 requestAnimationFrame(loop);
