@@ -9,7 +9,9 @@ decoys), and a **Daily Challenge** whose seeded orb sequence is identical for ev
 a fair rematch. Rank thresholds scale per mode. Golden orbs pay +250, spiky magenta decoys cost −150, fast reactions and combos stack bonuses, and difficulty ramps every second. Chain a ×10 combo to ignite **FEVER ×2** (×20 for ×3), ride the **cloud rush** orb-rain at 0:20 and 0:42, and hold your nerve through the tense final 10 seconds. When time expires the booth leaderboard (local, on-device) updates and the next fan steps up — no accounts, no network, no queue friction.
 
 ## Play
-Open `web/index.html` in any browser, or serve statically:
+**▶ Play online:** https://xiaoyao-888-coder.github.io/ninth-cloud-reflex-arena/
+
+Or open `web/index.html` in any browser, or serve statically:
 ```bash
 python3 -m http.server 8000 --directory web
 # http://localhost:8000

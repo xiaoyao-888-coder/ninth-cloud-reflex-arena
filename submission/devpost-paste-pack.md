@@ -2,7 +2,7 @@
 
 Cloud9 × JetBrains「Sky's The Limit」· Category 3 (Event Mini Game)
 截止 2027-01-13 03:00 北京时间 · 内部目标 2027-01-11 提交
-状态：文案就绪；公开仓库 / demo 链接 / 视频 / JetBrains IDE 真实使用证据待补（见文末清单）
+状态：文案就绪；公开仓库与 demo 已上线（2026-12-22）；视频 / JetBrains IDE 真实使用证据待补（见文末清单）
 
 ---
 
@@ -41,15 +41,15 @@ A complete booth loop — attract mode, countdown, six modes, achievements, lead
 Splitting pure logic from rendering pays for itself immediately: every balance change became a testable function. We also learned that forgiving design (a fading decoy keeps your combo) makes players braver and scores higher — tension should come from the clock, not from punishment.
 
 ### What's next
-A real JetBrains IDE polish session (see below), a public demo link, and — if the booth wants it — a shared daily leaderboard so the whole event floor chases the same seeded run.
+A real JetBrains IDE polish session (see below) and — if the booth wants it — a shared daily leaderboard so the whole event floor chases the same seeded run.
 
 ## Built with
 JavaScript, HTML5 Canvas, WebAudio API, CSS — zero dependencies, no build step.
 JetBrains tools: [待补：All Products Pack 兑换后，用 JetBrains IDE（WebStorm/IntelliJ）+ Junie/Air 做一轮真实抛光，写明实际做了什么、附截图；仓库已含 .idea/ 模块配置与 .junie/guidelines.md。未做之前不填具体使用声明。]
 
 ## Try it out / links
-- Demo: [待部署后填]
-- GitHub repo: [待建公开仓库后填] (MIT)
+- Demo: https://xiaoyao-888-coder.github.io/ninth-cloud-reflex-arena/
+- GitHub repo: https://github.com/xiaoyao-888-coder/ninth-cloud-reflex-arena (MIT)
 - Video (<3 min): [待录制后填，脚本见 submission/demo-script.md]
 
 ## Bonus: Best AI-Powered Workflow Story
@@ -57,8 +57,8 @@ JetBrains tools: [待补：All Products Pack 兑换后，用 JetBrains IDE（Web
 
 ---
 
-## 提交前清单（只差这四件）
-1. [ ] 建公开 GitHub 仓库（xiaoyao-888-coder）并推送 — 等逍遥哥确认
-2. [ ] 部署 demo（免费静态托管）拿到链接 — 等逍遥哥确认
+## 提交前清单（只差这两件）
+1. [x] 建公开 GitHub 仓库（xiaoyao-888-coder）并推送 — 2026-12-22 完成
+2. [x] 部署 demo（GitHub Pages）拿到链接 — 2026-12-22 上线，实测可打开
 3. [ ] 兑换 All Products Pack，用 JetBrains IDE 真实抛光一轮并截图，补上面 Built with 与 AI_SHOWCASE
 4. [ ] 按 demo-script.md 录 <3 分钟视频，上传后填链接，Devpost 建项目粘贴本包提交
