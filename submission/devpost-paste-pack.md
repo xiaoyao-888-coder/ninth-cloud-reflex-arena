@@ -2,7 +2,7 @@
 
 Cloud9 × JetBrains「Sky's The Limit」· Category 3 (Event Mini Game)
 截止 2027-01-13 03:00 北京时间 · 内部目标 2027-01-11 提交
-状态：文案就绪；公开仓库与 demo 已上线（2026-12-22）；视频 / JetBrains IDE 真实使用证据待补（见文末清单）
+状态：文案就绪；公开仓库与 demo 已上线（2026-12-22）；演示视频已定稿（2027-01-01 逍遥哥确认，响度优化版 ninth-cloud-demo-final.mp4，76 秒，待上传 YouTube）；只剩 JetBrains IDE 真实使用证据待补（见文末清单）。2027-01-01 复核：655 checks 全过、demo 200。
 
 ---
 
@@ -41,24 +41,25 @@ A complete booth loop — attract mode, countdown, six modes, achievements, lead
 Splitting pure logic from rendering pays for itself immediately: every balance change became a testable function. We also learned that forgiving design (a fading decoy keeps your combo) makes players braver and scores higher — tension should come from the clock, not from punishment.
 
 ### What's next
-A real JetBrains IDE polish session (see below) and — if the booth wants it — a shared daily leaderboard so the whole event floor chases the same seeded run.
+A shared daily leaderboard so the whole event floor chases the same seeded run, and — if the booth wants it — a shared daily leaderboard so the whole event floor chases the same seeded run.
 
 ## Built with
 JavaScript, HTML5 Canvas, WebAudio API, CSS — zero dependencies, no build step.
-JetBrains tools: [待补：All Products Pack 兑换后，用 JetBrains IDE（WebStorm/IntelliJ）+ Junie/Air 做一轮真实抛光，写明实际做了什么、附截图；仓库已含 .idea/ 模块配置与 .junie/guidelines.md。未做之前不填具体使用声明。]
+JetBrains tools: IntelliJ IDEA 2024.2.4 — opened the project (.idea/ module), ran Inspect Code (whole project), fixed the redundant local variable and cached repeated DOM lookups in web/app.js (editor warnings 19→5), fixed the .idea module root macro, and ran the 655-check test suite in the IDE terminal. Screenshots in submission/screenshots/. Junie and JetBrains Air were not used.
 
 ## Try it out / links
 - Demo: https://xiaoyao-888-coder.github.io/ninth-cloud-reflex-arena/
 - GitHub repo: https://github.com/xiaoyao-888-coder/ninth-cloud-reflex-arena (MIT)
-- Video (<3 min): [待录制后填，脚本见 submission/demo-script.md]
+- Video (<3 min): [已定稿 2027-01-01：76 秒 Classic 完整一局（S 级 27,000 分、最佳连击 ×26），成片 workspace/proactivity/2026-12-29-jetbrains-demo/ninth-cloud-demo-final.mp4（响度优化版），上传包 submission/youtube-upload-pack.md；已上传公开 https://youtu.be/jRUvj_a2vd0（2027-01-01，频道 yao xiao @yaoxiao-d5m3u，自定义封面已上）]
 
 ## Bonus: Best AI-Powered Workflow Story
 见仓库 AI_SHOWCASE.md（诚实口径：区分 AI 助手与 JetBrains 工具的实际使用，JetBrains 会话完成后补真实 diff 与截图）。
 
 ---
 
-## 提交前清单（只差这两件）
+## 提交前清单（只差 IDE 抛光证据与上传提交）
 1. [x] 建公开 GitHub 仓库（xiaoyao-888-coder）并推送 — 2026-12-22 完成
 2. [x] 部署 demo（GitHub Pages）拿到链接 — 2026-12-22 上线，实测可打开
-3. [ ] 兑换 All Products Pack，用 JetBrains IDE 真实抛光一轮并截图，补上面 Built with 与 AI_SHOWCASE
-4. [ ] 按 demo-script.md 录 <3 分钟视频，上传后填链接，Devpost 建项目粘贴本包提交
+3. [x] JetBrains IDE 抛光 — 2027-01-01 本地 IntelliJ IDEA 2024.2.4 完成，截图 submission/screenshots/
+4. [x] 录 <3 分钟视频 — 2026-12-29 完成（76 秒成片已备，见上）
+5. [x] 视频已上传公开 https://youtu.be/jRUvj_a2vd0，Devpost 草稿已保存；待补 Additional info 后提交

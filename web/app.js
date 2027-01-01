@@ -85,8 +85,9 @@ function setMuted(m) {
   muted = m;
   try { localStorage.setItem('ncra-muted', m ? '1' : '0'); } catch (e) { /* ignore */ }
   if (master) master.gain.value = m ? 0 : 0.5;
-  $('mute').textContent = m ? '🔇' : '🔊';
-  $('mute').setAttribute('aria-pressed', String(m));
+  const muteBtn = $('mute');
+  muteBtn.textContent = m ? '🔇' : '🔊';
+  muteBtn.setAttribute('aria-pressed', String(m));
 }
 
 // ---------- helpers ----------
@@ -458,8 +459,9 @@ function beginRun(now) {
   state = 'running';
   startAt = now;
   lastSpawn = now - 9999; // first orb immediately
-  $('pause').disabled = false;
-  $('pause').textContent = '⏸️';
+  const pauseBtn = $('pause');
+  pauseBtn.disabled = false;
+  pauseBtn.textContent = '⏸️';
   banner('GO! ☁️', 'rush', 800);
   sfx.count(true);
   announce('Go! Hit the orbs.');
@@ -535,7 +537,8 @@ function finish() {
     + `${escapeHtml(name)}, the sky has spoken.`
     + (fresh.length?` Unlocked: ${fresh.map(a=>a.icon+' '+a.name).join(', ')}.`:'')
     + (mode().leaderboard?' Next fan, step up!':' Practice complete — try Classic when ready!');
-  $('ov-stats').innerHTML = [
+  const ovStats = $('ov-stats');
+  ovStats.innerHTML = [
     ['Accuracy', s.accuracyPct + '%'],
     ['Best combo', '×' + s.bestCombo],
     ['Avg reaction', s.avgReactionMs ? s.avgReactionMs + 'ms' : '—'],
@@ -547,8 +550,9 @@ function finish() {
     ['Rank', s.rank.split(' — ')[0]],
     ['Score', score.toLocaleString('en-US')],
   ].map(([k, v]) => `<div><label>${k}</label><strong>${v}</strong></div>`).join('');
-  $('ov-stats').classList.remove('hidden');
-  $('start').textContent = '▶ Play again';
+  ovStats.classList.remove('hidden');
+  const startBtn = $('start');
+  startBtn.textContent = '▶ Play again';
   $('overlay').classList.remove('hidden');
   $('last').textContent = `${name} scored ${score.toLocaleString('en-US')} (${s.rank}), `
     + `${s.accuracyPct}% accuracy, best combo ×${s.bestCombo}, fastest ${s.fastestReactionMs}ms.`;
@@ -557,7 +561,7 @@ function finish() {
   sfx.finish();
   announce(`Time! ${name} scored ${score} points, rank ${s.rank}. Accuracy ${s.accuracyPct} percent, best combo ${s.bestCombo}.`
     + (isRecord ? ' New booth record!' : ''));
-  $('start').focus({ preventScroll: true });
+  startBtn.focus({ preventScroll: true });
 }
 
 // ---------- main loop ----------
@@ -654,17 +658,17 @@ $('pause').addEventListener('click', () => {
   ensureAudio();
   if (state === 'paused') resumeGame(); else pauseGame();
 });
-$('share').addEventListener('click', async () => {
+const shareBtn = $('share');
+shareBtn.addEventListener('click', async () => {
   if (!lastSummary) return;
-  const s = lastSummary;
-  const text = L.shareText(lastName, s);
+  const text = L.shareText(lastName, lastSummary);
   try {
     await navigator.clipboard.writeText(text);
-    $('share').textContent = '✓ Copied!';
+    shareBtn.textContent = '✓ Copied!';
   } catch (e) {
-    $('share').textContent = 'Copy failed — long-press to copy';
+    shareBtn.textContent = 'Copy failed — long-press to copy';
   }
-  setTimeout(() => { $('share').textContent = 'Copy result card'; }, 2000);
+  setTimeout(() => { shareBtn.textContent = 'Copy result card'; }, 2000);
 });
 addEventListener('keydown', e => {
   const tag = (e.target && e.target.tagName) || '';
@@ -719,15 +723,18 @@ $('tutorial').innerHTML=L.TUTORIAL.map((t,i)=>
  `<div class="tut-step"><span>${t.icon}</span><div><b>${i+1}. ${t.title}</b><p>${t.text}</p></div></div>`).join('');
 $('practice').addEventListener('click',()=>{modeId='practice';renderModes();renderBoard();startCountdown();});
 $('restart').addEventListener('click',()=>{if(state==='paused'||state==='running'||state==='countdown')startCountdown();});
-$('motion').addEventListener('click',()=>{
-  reducedMotion=!reducedMotion;
-  try{localStorage.setItem('ncra-motion',reducedMotion?'reduced':'full');}catch(e){}
-  $('motion').setAttribute('aria-pressed',String(reducedMotion));
-  $('motion').textContent=reducedMotion?'🌙':'✨';
-  announce(reducedMotion?'Reduced motion on.':'Full motion on.');
+const motionBtn = $('motion');
+function syncMotionBtn() {
+  motionBtn.setAttribute('aria-pressed', String(reducedMotion));
+  motionBtn.textContent = reducedMotion ? '🌙' : '✨';
+}
+motionBtn.addEventListener('click', () => {
+  reducedMotion = !reducedMotion;
+  try { localStorage.setItem('ncra-motion', reducedMotion ? 'reduced' : 'full'); } catch (e) {}
+  syncMotionBtn();
+  announce(reducedMotion ? 'Reduced motion on.' : 'Full motion on.');
 });
-$('motion').setAttribute('aria-pressed',String(reducedMotion));
-$('motion').textContent=reducedMotion?'🌙':'✨';
+syncMotionBtn();
 $('share-png').addEventListener('click',()=>{
   if(!lastSummary)return;
   const s=lastSummary,c=document.createElement('canvas');c.width=1200;c.height=630;
